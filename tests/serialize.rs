@@ -37,6 +37,41 @@ fn test_refcell_already_borrowed() {
 }
 
 #[test]
+fn test_option_and_newtypes() {
+    #[derive(Serialize, Debug)]
+    struct Outer<T> {
+        k: T,
+    }
+
+    #[derive(Serialize, Debug)]
+    struct Inner<'a> {
+        refcell: &'a RefCell<String>,
+    }
+
+    #[derive(Serialize, Debug)]
+    struct Newtype<T>(T);
+
+    #[derive(Serialize, Debug)]
+    enum Enum<T> {
+        Newtype(T),
+    }
+
+    let refcell = RefCell::new(String::new());
+    let inner = || Inner { refcell: &refcell };
+    let _borrowed = refcell.borrow_mut();
+
+    test(&Outer { k: Some(inner()) }, "k.refcell");
+    test(
+        &Outer {
+            k: Newtype(inner()),
+        },
+        "k.refcell",
+    );
+    let k = Enum::Newtype(inner());
+    test(&Outer { k }, "k.refcell");
+}
+
+#[test]
 fn test_map_nonstring_key() {
     fn singleton_map<K: Ord, V>(key: K, value: V) -> BTreeMap<K, V> {
         let mut map = BTreeMap::new();

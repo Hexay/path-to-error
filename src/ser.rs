@@ -268,7 +268,7 @@ where
         let chain = self.chain;
         let track = self.track;
         self.ser
-            .serialize_some(value)
+            .serialize_some(&TrackedValue::new(value, chain, track))
             .map_err(|err| track.trigger(chain, err))
     }
 
@@ -312,7 +312,7 @@ where
         let chain = self.chain;
         let track = self.track;
         self.ser
-            .serialize_newtype_struct(name, value)
+            .serialize_newtype_struct(name, &TrackedValue::new(value, chain, track))
             .map_err(|err| track.trigger(chain, err))
     }
 
@@ -329,7 +329,12 @@ where
         let chain = self.chain;
         let track = self.track;
         self.ser
-            .serialize_newtype_variant(name, variant_index, variant, value)
+            .serialize_newtype_variant(
+                name,
+                variant_index,
+                variant,
+                &TrackedValue::new(value, chain, track),
+            )
             .map_err(|err| track.trigger(chain, err))
     }
 
